@@ -1,0 +1,43 @@
+<div class="h-full flex flex-col space-y-6 max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold tracking-tight">QR Code Generator</h1>
+
+  <!-- Input Field -->
+  <div class="flex flex-col space-y-2">
+    <label class="text-sm font-medium">Content (Text or URL)</label>
+    <input
+      type="text"
+      [value]="input()"
+      (input)="onInputChange($any($event.target).value)"
+      placeholder="https://example.com"
+      class="w-full px-3 py-2 bg-card border border-border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+      data-testid="input-qr"
+    />
+  </div>
+
+  <!-- Preview Container -->
+  <div class="flex-1 bg-card border border-border rounded-xl flex flex-col items-center justify-center p-8 min-h-[400px]">
+    @if (qrUrl()) {
+      <div class="flex flex-col items-center space-y-6">
+        <div class="bg-white p-4 rounded-lg shadow-md">
+          <img [src]="qrUrl()" alt="Generated QR Code" class="w-64 h-64" />
+        </div>
+        <button
+          (click)="downloadQr()"
+          class="w-full bg-primary text-primary-foreground hover:bg-primary/95 px-5 py-2.5 rounded-md font-medium text-sm transition-colors cursor-pointer flex items-center justify-center"
+          data-testid="btn-download-qr"
+        >
+          <!-- Download icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Download PNG
+        </button>
+      </div>
+    } @else {
+      <div class="text-muted-foreground flex flex-col items-center">
+        <div class="w-64 h-64 border-2 border-dashed border-muted-foreground/30 rounded-lg flex items-center justify-center mb-6 text-sm font-medium">
+          QR Preview
+        </div>
+        <p class="text-sm">Enter text or a URL above to generate</p>
+      </div>
+    }
+  </div>
+</div>

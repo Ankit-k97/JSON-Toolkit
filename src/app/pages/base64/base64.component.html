@@ -1,0 +1,118 @@
+<div class="h-full flex flex-col space-y-4">
+  <h1 class="text-2xl font-bold tracking-tight">Base64 ↔ Image Converter</h1>
+
+  <!-- Tabs Navigation -->
+  <div class="flex items-center gap-1 bg-card border border-border rounded-lg p-0.5 w-fit">
+    <button
+      (click)="setTab('to-base64')"
+      [class.bg-primary]="activeTab() === 'to-base64'"
+      [class.text-primary-foreground]="activeTab() === 'to-base64'"
+      [class.text-muted-foreground]="activeTab() !== 'to-base64'"
+      [class.hover:text-foreground]="activeTab() !== 'to-base64'"
+      class="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer"
+      data-testid="tab-to-base64"
+    >
+      Image to Base64
+    </button>
+    <button
+      (click)="setTab('to-image')"
+      [class.bg-primary]="activeTab() === 'to-image'"
+      [class.text-primary-foreground]="activeTab() === 'to-image'"
+      [class.text-muted-foreground]="activeTab() !== 'to-image'"
+      [class.hover:text-foreground]="activeTab() !== 'to-image'"
+      class="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer"
+      data-testid="tab-to-image"
+    >
+      Base64 to Image
+    </button>
+  </div>
+
+  <!-- Tab Contents -->
+  @if (activeTab() === 'to-base64') {
+    <div class="flex-1 flex flex-col mt-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+        <!-- Image Dropzone -->
+        <div
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event)"
+          (click)="fileInput.click()"
+          class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-muted-foreground/25 rounded-xl bg-card hover:bg-card/80 transition-colors cursor-pointer min-h-[200px]"
+        >
+          <input
+            #fileInput
+            type="file"
+            class="hidden"
+            accept="image/*"
+            (change)="handleFileSelect($event)"
+          />
+          <!-- Upload icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 text-muted-foreground mb-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <p class="text-sm font-medium">Click or drop image</p>
+        </div>
+
+        <!-- Base64 Text Output -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-medium">Base64 Output</label>
+            <button
+              (click)="copyOutput()"
+              [disabled]="!base64Output()"
+              class="bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:opacity-50 px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
+              data-testid="btn-copy-base64"
+            >
+              @if (copied()) {
+                Copied!
+              } @else {
+                Copy
+              }
+            </button>
+          </div>
+          <textarea
+            [value]="base64Output()"
+            readonly
+            class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-xs resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+            placeholder="Base64 Data URI will appear here..."
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="flex-1 flex flex-col mt-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+        <!-- Base64 Input -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-medium">Base64 Input</label>
+            <button
+              (click)="clearBase64Input()"
+              [disabled]="!base64Input()"
+              class="border border-border text-foreground hover:bg-white/5 disabled:opacity-50 px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+          <textarea
+            [value]="base64Input()"
+            (input)="handleBase64InputChange($any($event.target).value)"
+            class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-xs resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+            placeholder="Paste Base64 string or Data URI here..."
+            data-testid="input-base64"
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <!-- Decoded Image Preview -->
+        <div class="flex flex-col space-y-2">
+          <label class="text-sm font-medium">Image Preview</label>
+          <div class="flex-1 bg-card border border-border rounded-lg flex items-center justify-center p-4 overflow-hidden min-h-[200px]">
+            @if (imagePreview()) {
+              <img [src]="imagePreview()" alt="Decoded preview" class="max-w-full max-h-full object-contain" />
+            } @else {
+              <p class="text-muted-foreground text-sm">Image will appear here</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

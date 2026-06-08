@@ -1,0 +1,65 @@
+<div class="h-full flex flex-col space-y-6">
+  <h1 class="text-2xl font-bold tracking-tight">Hash Generator</h1>
+
+  <!-- Input Textarea -->
+  <div class="flex flex-col space-y-2 min-h-[150px]">
+    <label class="text-sm font-medium">Input Text</label>
+    <textarea
+      [value]="input()"
+      (input)="onInputChange($any($event.target).value)"
+      class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+      placeholder="Type something to hash..."
+      data-testid="input-hash"
+      spellcheck="false"
+    ></textarea>
+  </div>
+
+  <!-- Hash Cards -->
+  <div class="space-y-4">
+    <!-- SHA-256 -->
+    <div class="bg-card border border-border rounded-lg p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-primary">SHA-256</h3>
+        <button
+          (click)="copyToClipboard(sha256(), true)"
+          [disabled]="!sha256()"
+          class="inline-flex items-center justify-center rounded-md w-8 h-8 text-muted-foreground hover:bg-white/5 hover:text-foreground disabled:opacity-50 cursor-pointer"
+          data-testid="btn-copy-sha256"
+        >
+          @if (sha256Copied()) {
+            <!-- Check icon or text -->
+            <span class="text-xs text-primary font-medium">Copied</span>
+          } @else {
+            <!-- Copy icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          }
+        </button>
+      </div>
+      <p class="font-mono text-sm break-all text-muted-foreground">
+        {{ sha256() || "Waiting for input..." }}
+      </p>
+    </div>
+
+    <!-- SHA-512 -->
+    <div class="bg-card border border-border rounded-lg p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-primary">SHA-512</h3>
+        <button
+          (click)="copyToClipboard(sha512(), false)"
+          [disabled]="!sha512()"
+          class="inline-flex items-center justify-center rounded-md w-8 h-8 text-muted-foreground hover:bg-white/5 hover:text-foreground disabled:opacity-50 cursor-pointer"
+          data-testid="btn-copy-sha512"
+        >
+          @if (sha512Copied()) {
+            <span class="text-xs text-primary font-medium">Copied</span>
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          }
+        </button>
+      </div>
+      <p class="font-mono text-sm break-all text-muted-foreground">
+        {{ sha512() || "Waiting for input..." }}
+      </p>
+    </div>
+  </div>
+</div>

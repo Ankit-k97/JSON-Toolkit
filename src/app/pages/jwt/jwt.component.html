@@ -1,0 +1,44 @@
+<div class="h-full flex flex-col space-y-4">
+  <h1 class="text-2xl font-bold tracking-tight">JWT Decoder</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+    <!-- Left Column: Input and Segments -->
+    <div class="flex flex-col space-y-2">
+      <label class="text-sm font-medium">JWT String</label>
+      <textarea
+        [value]="jwt()"
+        (input)="onJwtChange($any($event.target).value)"
+        class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring leading-relaxed"
+        placeholder="Paste JWT here..."
+        data-testid="input-jwt"
+        spellcheck="false"
+      ></textarea>
+      @if (decoded(); as decodedVal) {
+        <div class="p-4 bg-card border border-border rounded-md break-all font-mono text-sm mt-2 leading-relaxed">
+          <span class="text-destructive font-bold">{{ decodedVal.rawHeader }}</span>
+          <span class="text-foreground">.</span>
+          <span class="text-primary font-bold">{{ decodedVal.rawPayload }}</span>
+          <span class="text-foreground">.</span>
+          <span class="text-accent font-bold">{{ decodedVal.rawSignature }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- Right Column: Decoded values -->
+    <div class="flex flex-col space-y-4 overflow-y-auto">
+      <div class="flex flex-col space-y-2">
+        <label class="text-sm font-medium text-destructive">Header</label>
+        <pre class="p-4 bg-card border border-border rounded-md font-mono text-sm text-destructive-foreground overflow-auto max-h-[200px]">
+          {{ formatJson(decoded()?.header) }}
+        </pre>
+      </div>
+
+      <div class="flex flex-col space-y-2 flex-1">
+        <label class="text-sm font-medium text-primary">Payload</label>
+        <pre class="flex-1 p-4 bg-card border border-border rounded-md font-mono text-sm text-primary-foreground overflow-auto min-h-[200px]">
+          {{ formatJson(decoded()?.payload) }}
+        </pre>
+      </div>
+    </div>
+  </div>
+</div>

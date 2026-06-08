@@ -1,0 +1,118 @@
+<div class="h-full flex flex-col space-y-4">
+  <!-- Header -->
+  <div class="flex items-center justify-between flex-wrap gap-2">
+    <h1 class="text-2xl font-bold tracking-tight">JSON Viewer &amp; Formatter</h1>
+    <div class="flex gap-2 flex-wrap items-center">
+      <button
+        (click)="handleFormat()"
+        class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer"
+        data-testid="btn-format"
+      >
+        Format
+      </button>
+      <button
+        (click)="handleMinify()"
+        class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer"
+        data-testid="btn-minify"
+      >
+        Minify
+      </button>
+      <button
+        (click)="handleClear()"
+        class="border border-border text-foreground hover:bg-white/5 px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer"
+        data-testid="btn-clear"
+      >
+        Clear
+      </button>
+      <button
+        (click)="handleCopy()"
+        class="bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer relative"
+        data-testid="btn-copy"
+      >
+        @if (copied()) {
+          Copied!
+        } @else {
+          Copy Output
+        }
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-[400px]">
+    <!-- Left: Input -->
+    <div class="flex flex-col space-y-2">
+      <label class="text-sm font-medium">Input</label>
+      <textarea
+        [value]="input()"
+        (input)="onInputChange($any($event.target).value)"
+        [class.border-destructive]="error()"
+        [class.focus-visible:ring-destructive]="error()"
+        [class.bg-destructive\/10]="error()"
+        class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+        placeholder='{"paste": "your json here"}'
+        data-testid="input-json"
+        spellcheck="false"
+      ></textarea>
+      @if (error()) {
+        <p class="text-destructive text-sm" data-testid="text-error">{{ error() }}</p>
+      }
+    </div>
+
+    <!-- Right: Output -->
+    <div class="flex flex-col space-y-2 min-h-0">
+      <!-- Output Header with Toggle -->
+      <div class="flex items-center justify-between min-h-[28px]">
+        <label class="text-sm font-medium">Output</label>
+        @if (parsed() !== null) {
+          <div class="flex items-center gap-1 bg-card border border-border rounded-md p-0.5">
+            <button
+              (click)="setViewMode('tree')"
+              [class.bg-primary]="viewMode() === 'tree'"
+              [class.text-primary-foreground]="viewMode() === 'tree'"
+              [class.text-muted-foreground]="viewMode() !== 'tree'"
+              [class.hover:text-foreground]="viewMode() !== 'tree'"
+              class="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
+              data-testid="btn-view-tree"
+            >
+              <!-- Tree icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m19 12-7-4-7 4"/><path d="m21 19-9-5-9 5"/></svg>
+              <span>Tree</span>
+            </button>
+            <button
+              (click)="setViewMode('raw')"
+              [class.bg-primary]="viewMode() === 'raw'"
+              [class.text-primary-foreground]="viewMode() === 'raw'"
+              [class.text-muted-foreground]="viewMode() !== 'raw'"
+              [class.hover:text-foreground]="viewMode() !== 'raw'"
+              class="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
+              data-testid="btn-view-raw"
+            >
+              <!-- Code icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>Raw</span>
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Output Body -->
+      <div class="flex-1 min-h-0">
+        @if (parsed() === null) {
+          <div class="h-full bg-card border border-border rounded-md p-4 overflow-auto font-mono text-sm">
+            <span class="text-muted-foreground/50">Formatted output will appear here…</span>
+          </div>
+        } @else if (viewMode() === 'tree') {
+          <div class="h-full flex flex-col">
+            <app-json-tree-viewer [value]="parsed()" />
+          </div>
+        } @else {
+          <div class="h-full bg-card border border-border rounded-md p-4 overflow-auto font-mono text-sm whitespace-pre leading-relaxed">
+            @if (highlightedOutput()) {
+              <div [innerHTML]="highlightedOutput()"></div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

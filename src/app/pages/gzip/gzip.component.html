@@ -1,0 +1,163 @@
+<div class="h-full flex flex-col space-y-4">
+  <h1 class="text-2xl font-bold tracking-tight">Gzip Compressor &amp; Decompressor</h1>
+
+  <!-- Tabs Navigation -->
+  <div class="flex items-center gap-1 bg-card border border-border rounded-lg p-0.5 w-fit">
+    <button
+      (click)="setTab('compress')"
+      [class.bg-primary]="activeTab() === 'compress'"
+      [class.text-primary-foreground]="activeTab() === 'compress'"
+      [class.text-muted-foreground]="activeTab() !== 'compress'"
+      [class.hover:text-foreground]="activeTab() !== 'compress'"
+      class="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer"
+      data-testid="tab-compress"
+    >
+      Compress
+    </button>
+    <button
+      (click)="setTab('decompress')"
+      [class.bg-primary]="activeTab() === 'decompress'"
+      [class.text-primary-foreground]="activeTab() === 'decompress'"
+      [class.text-muted-foreground]="activeTab() !== 'decompress'"
+      [class.hover:text-foreground]="activeTab() !== 'decompress'"
+      class="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer"
+      data-testid="tab-decompress"
+    >
+      Decompress
+    </button>
+  </div>
+
+  <!-- Tab Contents -->
+  @if (activeTab() === 'compress') {
+    <div class="flex-1 flex flex-col space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-[300px]">
+        <!-- Raw Text Input -->
+        <div class="flex flex-col space-y-2">
+          <label class="text-sm font-medium">Raw Text Input</label>
+          <textarea
+            [value]="compressInput()"
+            (input)="handleCompressInputChange($any($event.target).value)"
+            class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+            placeholder="Enter text to compress..."
+            data-testid="input-compress"
+            spellcheck="false"
+          ></textarea>
+        </div>
+        <!-- Gzip Base64 Output -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-medium">Base64 Gzip Output</label>
+            <button
+              (click)="copyToClipboard(compressOutput(), true)"
+              [disabled]="!compressOutput()"
+              class="bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:opacity-50 px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
+              data-testid="btn-copy-compress"
+            >
+              @if (compressCopied()) {
+                Copied!
+              } @else {
+                Copy
+              }
+            </button>
+          </div>
+          <textarea
+            [value]="compressOutput()"
+            readonly
+            class="flex-1 w-full p-3 bg-muted/50 border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring text-muted-foreground"
+            placeholder="Compressed base64 will appear here..."
+            data-testid="output-compress"
+            spellcheck="false"
+          ></textarea>
+        </div>
+      </div>
+      <!-- Actions Footer -->
+      <div class="flex items-center justify-between">
+        @if (compressError()) {
+          <p class="text-destructive text-sm" data-testid="error-compress">{{ compressError() }}</p>
+        }
+        <button
+          (click)="handleCompress()"
+          [disabled]="!compressInput()"
+          class="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 px-5 py-2.5 rounded-md font-medium text-sm transition-colors cursor-pointer ml-auto"
+          data-testid="btn-compress"
+        >
+          Compress
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="flex-1 flex flex-col space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-[300px]">
+        <!-- Gzip Base64 Input -->
+        <div class="flex flex-col space-y-2">
+          <label class="text-sm font-medium">Base64 Gzip Input</label>
+          <textarea
+            [value]="decompressInput()"
+            (input)="handleDecompressInputChange($any($event.target).value)"
+            class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+            placeholder="Enter base64 gzip data..."
+            data-testid="input-decompress"
+            spellcheck="false"
+          ></textarea>
+        </div>
+        <!-- Raw Text Output -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-medium">Raw Text Output</label>
+            <div class="flex items-center gap-2">
+              @if (isJsonOutput()) {
+                <button
+                  (click)="toggleJsonView()"
+                  class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
+                  data-testid="btn-toggle-json-view"
+                >
+                  {{ showJsonView() ? 'Raw View' : 'JSON View' }}
+                </button>
+              }
+              <button
+                (click)="copyToClipboard(decompressOutput(), false)"
+                [disabled]="!decompressOutput()"
+                class="bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:opacity-50 px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
+                data-testid="btn-copy-decompress"
+              >
+                @if (decompressCopied()) {
+                  Copied!
+                } @else {
+                  Copy
+                }
+              </button>
+            </div>
+          </div>
+          @if (showJsonView() && isJsonOutput()) {
+            <div class="flex-1 min-h-0 overflow-auto">
+              <app-json-tree-viewer [value]="parsedJsonOutput()" />
+            </div>
+          } @else {
+            <textarea
+              [value]="decompressOutput()"
+              readonly
+              class="flex-1 w-full p-3 bg-muted/50 border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring text-muted-foreground"
+              placeholder="Decompressed text will appear here..."
+              data-testid="output-decompress"
+              spellcheck="false"
+            ></textarea>
+          }
+        </div>
+      </div>
+      <!-- Actions Footer -->
+      <div class="flex items-center justify-between">
+        @if (decompressError()) {
+          <p class="text-destructive text-sm" data-testid="error-decompress">{{ decompressError() }}</p>
+        }
+        <button
+          (click)="handleDecompress()"
+          [disabled]="!decompressInput()"
+          class="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 px-5 py-2.5 rounded-md font-medium text-sm transition-colors cursor-pointer ml-auto"
+          data-testid="btn-decompress"
+        >
+          Decompress
+        </button>
+      </div>
+    </div>
+  }
+</div>

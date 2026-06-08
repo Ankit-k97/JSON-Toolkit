@@ -1,0 +1,90 @@
+<div class="h-full flex flex-col space-y-4">
+  <h1 class="text-2xl font-bold tracking-tight">Text Utilities</h1>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <div class="bg-card border border-border rounded-lg p-3 flex flex-col items-center justify-center">
+      <span class="text-2xl font-bold text-primary font-mono" data-testid="stat-words">{{ words() }}</span>
+      <span class="text-xs text-muted-foreground text-center mt-1">Words</span>
+    </div>
+    <div class="bg-card border border-border rounded-lg p-3 flex flex-col items-center justify-center">
+      <span class="text-2xl font-bold text-primary font-mono" data-testid="stat-chars">{{ chars() }}</span>
+      <span class="text-xs text-muted-foreground text-center mt-1">Characters</span>
+    </div>
+    <div class="bg-card border border-border rounded-lg p-3 flex flex-col items-center justify-center">
+      <span class="text-2xl font-bold text-primary font-mono" data-testid="stat-chars-no-spaces">{{ charsNoSpaces() }}</span>
+      <span class="text-xs text-muted-foreground text-center mt-1">Chars (no spaces)</span>
+    </div>
+    <div class="bg-card border border-border rounded-lg p-3 flex flex-col items-center justify-center">
+      <span class="text-2xl font-bold text-primary font-mono" data-testid="stat-lines">{{ lines() }}</span>
+      <span class="text-xs text-muted-foreground text-center mt-1">Lines</span>
+    </div>
+    <div class="bg-card border border-border rounded-lg p-3 flex flex-col items-center justify-center">
+      <span class="text-2xl font-bold text-primary font-mono" data-testid="stat-paragraphs">{{ paragraphs() }}</span>
+      <span class="text-xs text-muted-foreground text-center mt-1">Paragraphs</span>
+    </div>
+  </div>
+
+  <!-- Transform Toolbar -->
+  <div class="flex flex-wrap gap-2">
+    <button
+      (click)="handleUpper()"
+      class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+      data-testid="btn-upper"
+    >
+      UPPERCASE
+    </button>
+    <button
+      (click)="handleLower()"
+      class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+      data-testid="btn-lower"
+    >
+      lowercase
+    </button>
+    <button
+      (click)="handleTitle()"
+      class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+      data-testid="btn-title"
+    >
+      Title Case
+    </button>
+    <button
+      (click)="handleSentence()"
+      class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+      data-testid="btn-sentence"
+    >
+      Sentence case
+    </button>
+    <button
+      (click)="handleReverse()"
+      class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+      data-testid="btn-reverse"
+    >
+      Reverse
+    </button>
+    <button
+      (click)="handleRemoveSpaces()"
+      class="bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer"
+      data-testid="btn-remove-spaces"
+    >
+      Remove Extra Spaces
+    </button>
+    <button
+      (click)="handleClear()"
+      class="border border-border text-foreground hover:bg-white/5 px-3 py-1.5 rounded-md font-medium text-xs transition-colors cursor-pointer ml-auto"
+      data-testid="btn-clear"
+    >
+      Clear
+    </button>
+  </div>
+
+  <!-- Main Textarea -->
+  <textarea
+    [value]="text()"
+    (input)="handleInputChange($any($event.target).value)"
+    class="flex-1 w-full p-3 bg-card border border-border rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring leading-relaxed"
+    placeholder="Type or paste text here..."
+    data-testid="input-text"
+    spellcheck="false"
+  ></textarea>
+</div>
